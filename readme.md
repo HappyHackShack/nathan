@@ -1,3 +1,3 @@
 # Nathan's repo of random code
 
-This is my first readme file.
+this is for easy access of code for ideas
