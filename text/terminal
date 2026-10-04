@@ -1,0 +1,64 @@
+#!/bin/env python3
+
+from pathlib import Path
+from os import chdir
+import subprocess
+
+GREEN = '\033[32m'
+END = '\033[0m'
+
+aliases = {
+    "ll": "ls -l --color=auto",
+    "all": "ls -l -a --color=auto"
+}
+
+def open():
+    while True:
+        try:
+            current_path = Path(".").resolve()
+            
+            prompt = f"{GREEN}{current_path}{END}$ "
+            command = input(prompt).strip()
+
+            if not command:
+                continue
+            
+            if command.lower() in ["quit","break","exit","stop","end","bye","goodbye"]:
+                print("\nbye :]")
+                break
+            
+            command = aliases.get(command,command)
+
+            if command == "cd" or command.startswith("cd "):
+                target_dir = Path.home()
+                if " " in command:
+                    target_dir = command.split(" ", 1)[1]
+                    
+                try:
+                    chdir(target_dir)
+                except FileNotFoundError:
+                    print(f"cd: no such file or directory: {target_dir}")
+                except NotADirectoryError:
+                    print(f"cd: not a directory: {target_dir}")
+                except PermissionError:
+                    print(f"cd: permission denied: {target_dir}")
+                continue
+            
+            try:
+                subprocess.run(command.split())
+            except FileNotFoundError:
+                print(f"command '{command.split()[0]}' not recognized...")
+            except Exception as e:
+                print(f"Error executing command:\n{e}")
+            except:
+                print("\nsomthing has gone wrong")
+
+        except (KeyboardInterrupt, EOFError):
+            print("\nbye :]")
+            break
+
+        except:
+            print("\nsomthing has gone terribly wrong")
+
+if __name__ == "__main__":
+    open()
