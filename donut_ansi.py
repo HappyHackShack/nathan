@@ -6,15 +6,10 @@ from time import sleep
 CLEAR="\x1b[2J"
 HOME="\x1b[H"
 GREY='\033[90m'
-RED="\033[31m"
-GREEN="\033[32m"
-BLUE="\033[34m"
 END='\033[0m'
 
-W=80
-H=40
-W_2 = W/2
-H_2 = H/2
+W,H=80,40
+W_2,H_2 = W/2,H/2
 cam = (0,-7,0)
 
 buffer=[" "]*W*H
@@ -35,11 +30,7 @@ def clear():
     #print(f"{HOME}")
 
 def set(x,y,v,d):
-    if x < 0 or x >= W:
-        return
-    if y < 0 or y >= H:
-        return
-    if d > dist[y*W+x]:
+    if x < 0 or x >= W or y < 0 or y >= H or d > dist[y*W+x]:
         return
     buffer[y*W+x] = v
     dist[y*W+x] = d
@@ -58,22 +49,18 @@ def symbol(v):
     return shades[v]
 
 def dot(p1,p2):
-    total = 0
-    for i in range(3):
-        total+=p1[i]*p2[i]
-    return total
+    return p1[0]*p2[0]+p1[1]*p2[1]+p1[2]*p2[2]
 
 def display():
     for i in range(len(vertices)):
         point = vertices[i]
         p_scrn = convert(point)
         dot_prod = dot(norms[i],light)
-        sym = symbol(dot_prod)
-        set(p_scrn[0],p_scrn[1],sym,point[1])
+        character = symbol(dot_prod)
+        set(p_scrn[0],p_scrn[1],character,point[1])
     print(f"{CLEAR}")
     for y in range(H):
-        string = "".join(buffer[y*W:y*W+W])
-        print(string)
+        print("".join(buffer[y*W:y*W+W]))
 
 def rotate(p,th,ph):
     ph_cos, ph_sin = cos(ph),sin(ph)
@@ -90,12 +77,11 @@ def shape():
             vertices.append(rotate((cos(u)*(3+cos(v)),sin(u)*(3+cos(v)),sin(v)),theta,phi))
             norms.append(rotate((cos(u)*cos(v),sin(u)*cos(v),sin(v)),theta,phi))
 
-clear()
 try:
     while True:
+        clear()
         shape()
         display()
-        clear()
         theta += pi/20
         phi += pi/35
         sleep(0.05)
