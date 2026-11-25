@@ -19,12 +19,12 @@ vertices = []
 norms = []
 
 shades = ".,-~:;=!*#$@"
-light = (0,cos(pi/4),sin(pi/4))
+light = (0,cos(pi/4),-sin(pi/4))
 
-theta = pi/2
+theta = 0
 theta_v = 0.5
-phi = pi/2
-phi_v = 0
+phi = 0
+phi_v = 0.3
 rho = 0
 rho_v = 5
 
@@ -98,7 +98,7 @@ try:
         phi += pi*phi_v*dt
         rho += pi*rho_v*dt
 
-        light = (sin(rho)*sin(pi/4),cos(pi/4),cos(rho)*sin(pi/4))
+        #light = (sin(rho)*sin(pi/4),cos(pi/4),cos(rho)*sin(pi/4))
 
         t1 = time_ns()-t0
         dt = t1/1000000000.0
