@@ -2,6 +2,7 @@
 
 from tkinter import Tk, Canvas, Button, Label, BooleanVar, Checkbutton, Toplevel, Scale, HORIZONTAL
 from time import time_ns, sleep
+from random import randint
 from math import sqrt
 
 # window settings
@@ -187,10 +188,18 @@ def quit(event=None):
     root.destroy()
     return
 
+def spawn(event=None):
+    Ball(20,randint(20,W-20),H-20)
+
 def bind():
+    root.bind("b",spawn)
     root.bind("<Escape>",quit)
     root.bind("<space>",pause)
     return
+
+def initialise_b():
+    Ball(50,W/2,H/2)
+    Ball(50,W/2+50,H/2+150)
 
 def initialise_r():
     global root, canvas
@@ -204,7 +213,6 @@ def initialise_w():
     global window
     window = Toplevel(root)
     window.title("Settings")
-    window.geometry("260x510")
 
     # Helper for standard boolean settings
     def add_toggle(label_text, var_name, current_val):
@@ -226,15 +234,10 @@ def initialise_w():
     Label(window, text="Active Walls", font=("Arial", 15, "bold")).pack(anchor="w", padx=5, pady=5)
 
     def add_wall_toggle(label_text, bit_index):
-        mask = 1 << bit_index
-        var = BooleanVar(window, value=bool(wall & mask))
+        var = BooleanVar(window, value=bool(wall[bit_index]))
         def on_toggle():
-            global wall
-            if var.get():
-                wall |= mask
-            else:
-                wall &= ~mask
-        Checkbutton(window, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=15, pady=1)
+            wall[bit_index] = var.get()
+        Checkbutton(window, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=10)
 
     add_wall_toggle("Top Wall", 0)
     add_wall_toggle("Bottom Wall", 1)
@@ -279,10 +282,8 @@ def initialise_w():
 
 initialise_r()
 initialise_w()
+#initialise_b()
 
 bind()
-
-Ball(50,W/2,H/2)
-Ball(50,W/2+50,H/2+150)
 
 loop()
