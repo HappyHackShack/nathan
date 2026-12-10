@@ -13,7 +13,9 @@ c1 = "#00ffff"
 c2 = "#ff00ff"
 root = None
 canvas = None
-window = None
+
+settings = None
+info = None
 
 balls = []
 
@@ -83,8 +85,10 @@ def physics(delta_t):
             if b.y < b.r   and wall[1]: b.y = b.r
             if b.x < b.r   and wall[2]: b.x = b.r
             if b.x > W-b.r and wall[3]: b.x = W-b.r
+    
     if not (collisions or separation):
         return
+
     for i1 in range(len(balls)):
         for i2 in range(i1+1,len(balls)):
             b1 = balls[i1]
@@ -95,6 +99,7 @@ def physics(delta_t):
             else:
                 x_dif = b2.x-b1.x
                 y_dif = b2.y-b1.y
+            
             R = b1.r+b2.r
             if max(abs(x_dif),abs(y_dif)) > R:
                 continue
@@ -102,7 +107,10 @@ def physics(delta_t):
             if dist_2 > R**2:
                 continue
 
-            norm = Vec(x_dif,y_dif).normalise()
+            try:
+                norm = Vec(x_dif,y_dif).normalise()
+            except ZeroDivisionError:
+                norm = Vec(0,1)
             tang = Vec(norm.y,-norm.x)
 
             b1_v = Vec(b1.vx,b1.vy)
@@ -112,8 +120,6 @@ def physics(delta_t):
             t1 = tang.dot(b1_v)
             v2 = norm.dot(b2_v)
             t2 = tang.dot(b2_v)
-
-            del b1_v, b2_v
 
             div = 1/(b1.m+b2.m)
             m1,m2=b1.m*div,b2.m*div
@@ -198,8 +204,8 @@ def bind():
     return
 
 def initialise_b():
-    Ball(50,W/2,H/2)
-    Ball(50,W/2+50,H/2+150)
+    Ball(20,W/2,H/2)
+    Ball(20,W/2+50,H/2+150)
 
 def initialise_r():
     global root, canvas
@@ -210,18 +216,18 @@ def initialise_r():
     return
 
 def initialise_w():
-    global window
-    window = Toplevel(root)
-    window.title("Settings")
+    global settings
+    settings = Toplevel(root)
+    settings.title("Settings")
 
     # Helper for standard boolean settings
     def add_toggle(label_text, var_name, current_val):
-        var = BooleanVar(window, value=current_val)
+        var = BooleanVar(settings, value=current_val)
         def on_toggle():
             globals()[var_name] = var.get()
-        Checkbutton(window, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=10)
+        Checkbutton(settings, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=10)
 
-    Label(window, text="Physics Toggles", font=("Arial", 15, "bold")).pack(anchor="w", padx=5, pady=5)
+    Label(settings, text="Physics Toggles", font=("Arial", 15, "bold")).pack(anchor="w", padx=5, pady=5)
 
     add_toggle("Forces (Gravity)", "forces", forces)
     add_toggle("Kinetics (Movement)", "kinetics", kinetics)
@@ -231,13 +237,13 @@ def initialise_w():
     add_toggle("Ball Separation", "separation", separation)
 
     # --- Individual Walls (Bitmask) ---
-    Label(window, text="Active Walls", font=("Arial", 15, "bold")).pack(anchor="w", padx=5, pady=5)
+    Label(settings, text="Active Walls", font=("Arial", 15, "bold")).pack(anchor="w", padx=5, pady=5)
 
     def add_wall_toggle(label_text, bit_index):
-        var = BooleanVar(window, value=bool(wall[bit_index]))
+        var = BooleanVar(settings, value=bool(wall[bit_index]))
         def on_toggle():
             wall[bit_index] = var.get()
-        Checkbutton(window, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=10)
+        Checkbutton(settings, text=label_text, variable=var, command=on_toggle).pack(anchor="w", padx=10)
 
     add_wall_toggle("Top Wall", 0)
     add_wall_toggle("Bottom Wall", 1)
@@ -245,14 +251,14 @@ def initialise_w():
     add_wall_toggle("Right Wall", 3)
 
     # --- Elasticity Slider ---
-    Label(window, text="Elasticity", font=("Arial", 10, "bold")).pack(anchor="w", padx=10, pady=(12, 0))
+    Label(settings, text="Elasticity", font=("Arial", 10, "bold")).pack(anchor="w", padx=10, pady=(12, 0))
 
     def update_elasticity(val):
         global elasticity
         elasticity = float(val)
 
     e_slider = Scale(
-        window,
+        settings,
         from_=0.0,
         to=1.5,
         resolution=0.05,
@@ -263,13 +269,13 @@ def initialise_w():
     e_slider.pack(fill="x", padx=15, pady=2)
 
     # --- Gravity Slider ---
-    Label(window, text="Gravity (m/s²)", font=("Arial", 10, "bold")).pack(anchor="w", padx=10, pady=(10, 0))
+    Label(settings, text="Gravity (m/s²)", font=("Arial", 10, "bold")).pack(anchor="w", padx=10, pady=(10, 0))
 
     def update_gravity(val):
         gravity.y = float(val) * scale
 
     g_slider = Scale(
-        window,
+        settings,
         from_=-20.0,
         to=20.0,
         resolution=0.2,
@@ -278,10 +284,20 @@ def initialise_w():
     )
     g_slider.set(gravity.y / scale)
     g_slider.pack(fill="x", padx=15, pady=2)
+    settings.transient(root)
+    return
+
+def initialise_p():
+    global info
+    info = Toplevel(root)
+    info.title("Info")
+    
+    info.transient(root)
     return
 
 initialise_r()
 initialise_w()
+initialise_p()
 #initialise_b()
 
 bind()
