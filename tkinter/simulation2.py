@@ -10,12 +10,12 @@ class Ball:
         self.r, self.x, self.y, self.vx, self.vy, self.X, self.Y, self.m = r,x,y,vx,vy,x,y,r**2*4
         balls.append(self)
 
-class Line:
-    def __init__(self, x1:float, y1:float, x2:float, y2:float) -> None:
-        self.x1, self.y1, self.x2, self.y2 = x1, y1, x2, y2
-        self.norm = Vec(x2-x1,y2-y1).normalise()
-        self.tang = Vec(self.norm.y,-self.norm.x)
-        lines.append(self)
+# class Line:
+#     def __init__(self, x1:float, y1:float, x2:float, y2:float) -> None:
+#         self.x1, self.y1, self.x2, self.y2 = x1, y1, x2, y2
+#         self.norm = Vec(x2-x1,y2-y1).normalise()
+#         self.tang = Vec(self.norm.y,-self.norm.x)
+#         lines.append(self)
 
 class Vec:
     def __init__(self,x:float,y:float) -> None:
@@ -54,7 +54,7 @@ info = None
 
 # Physics
 balls:list[Ball] = []
-lines:list[Line] = []
+#lines:list[Line] = []
 info_vars:dict = {}
 
 # Physics values

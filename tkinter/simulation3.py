@@ -1,7 +1,7 @@
 #!/bin/env python3
 
 from tkinter import Tk, Canvas, Button, Label, BooleanVar, StringVar, Checkbutton, Toplevel, Scale, HORIZONTAL, VERTICAL
-from math import sqrt
+from math import sqrt, inf
 import numpy as np
 from random import randint
 from time import time_ns, sleep
@@ -17,6 +17,7 @@ class Balls:
         self.vy = np.array([])
         self.px = np.array([])
         self.py = np.array([])
+        self.ids = []
 
     def append(self, r:float, x:float, y:float, vx:float=0, vy:float=0):
         self.count += 1
@@ -29,15 +30,21 @@ class Balls:
         self.px = np.append(self.px, x)
         self.py = np.append(self.py, y)
 
+        # Create the oval once when the ball is spawned
+        if canvas is not None:
+            cy = H - y
+            item_id = canvas.create_oval(x - r, cy - r, x + r, cy + r, fill=c1)
+            self.ids.append(item_id)
+
     def __len__(self) -> int:
         return self.r.size
 
-class Line:
-    def __init__(self, x1:float, y1:float, x2:float, y2:float) -> None:
-        self.x1, self.y1, self.x2, self.y2 = x1, y1, x2, y2
-        self.norm = Vec(x2-x1,y2-y1).normalise()
-        self.tang = Vec(self.norm.y,-self.norm.x)
-        lines.append(self)
+# class Line:
+#     def __init__(self, x1:float, y1:float, x2:float, y2:float) -> None:
+#         self.x1, self.y1, self.x2, self.y2 = x1, y1, x2, y2
+#         self.norm = Vec(x2-x1,y2-y1).normalise()
+#         self.tang = Vec(self.norm.y,-self.norm.x)
+#         lines.append(self)
 
 class Vec:
     def __init__(self,x:float,y:float) -> None:
@@ -78,7 +85,7 @@ radius = 20
 
 # Physics
 balls = Balls()
-lines:list[Line] = []
+#lines:list[Line] = []
 info_vars:dict = {}
 
 # Physics values
@@ -104,6 +111,8 @@ loop_dt:float    = 0.0
 fps:int          = 0
 sim:bool         = False
 running:bool     = True
+
+frame_counter:int = 0
 
 def physics(delta_t: float) -> None:
     if balls.count == 0:
@@ -230,18 +239,26 @@ def physics(delta_t: float) -> None:
     return
 
 def render(delta_t:float) -> None:
-    global fps
-    try:
-        fps = int(1/delta_t)
-    except ZeroDivisionError:
-        fps = "yes"
-    canvas.delete("all")
-    for i in range(balls.count):
-        x,y,r = float(balls.x[i]), float(H-balls.y[i]), float(balls.r[i])
-        canvas.create_oval(x-r,y-r,x+r,y+r,fill=c1)
-    update_info()
-    canvas.update()
-    return
+    global fps, frame_counter
+    frame_counter += 1
+
+    x0 = balls.x - balls.r
+    y0 = (H - balls.y) - balls.r
+    x1 = balls.x + balls.r
+    y1 = (H - balls.y) + balls.r
+
+    coords = canvas.coords
+    for item_id, bx0, by0, bx1, by1 in zip(balls.ids, x0.tolist(), y0.tolist(), x1.tolist(), y1.tolist()):
+        coords(item_id, bx0, by0, bx1, by1)
+
+    if (frame_counter := frame_counter % 10) == 0:
+        try:
+            fps = int(1 / delta_t)
+        except ZeroDivisionError:
+            fps = inf
+        update_info()
+
+    root.update()
 
 def loop() -> int:
     global physics_ms, render_ms, running, loop_dt
